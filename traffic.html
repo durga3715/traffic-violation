@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Traffic Violation Management System</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #1e3c72, #2a5298);
+            text-align: center;
+            padding: 30px;
+            color: white;
+        }
+
+        h1 {
+            margin-bottom: 20px;
+        }
+
+        .container {
+            background: white;
+            color: black;
+            width: 500px;
+            margin: auto;
+            padding: 20px;
+            border-radius: 12px;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.3);
+        }
+
+        input, select, button {
+            padding: 8px;
+            margin: 6px;
+            width: 90%;
+        }
+
+        button {
+            background: #2a5298;
+            color: white;
+            border: none;
+            cursor: pointer;
+            border-radius: 6px;
+        }
+
+        button:hover {
+            background: #1e3c72;
+        }
+
+        .receipt {
+            margin-top: 20px;
+            background: #f4f4f4;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: left;
+        }
+
+        table {
+            width: 100%;
+            margin-top: 15px;
+            border-collapse: collapse;
+        }
+
+        th, td {
+            border: 1px solid #ccc;
+            padding: 6px;
+        }
+
+        th {
+            background: #2a5298;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+
+<h1>🚦 Traffic Violation Management System</h1>
+
+<div class="container">
+
+    <h3>Enter Vehicle Details</h3>
+    <input type="text" id="owner" placeholder="Owner Name">
+    <input type="text" id="vehicle" placeholder="Vehicle Number">
+
+    <select id="violation">
+        <option value="">Select Violation</option>
+        <option value="speeding">Over Speeding</option>
+        <option value="signal">Signal Jumping</option>
+        <option value="helmet">No Helmet</option>
+        <option value="seatbelt">No Seatbelt</option>
+        <option value="license">No Driving License</option>
+    </select>
+
+    <button onclick="recordViolation()">Record Violation</button>
+
+    <div class="receipt" id="receipt"></div>
+
+    <h3>Violation Records</h3>
+    <table>
+        <thead>
+            <tr>
+                <th>Owner</th>
+                <th>Vehicle</th>
+                <th>Violation</th>
+                <th>Fine (₹)</th>
+            </tr>
+        </thead>
+        <tbody id="records"></tbody>
+    </table>
+
+</div>
+
+<script>
+
+let records = JSON.parse(localStorage.getItem("trafficRecords")) || [];
+
+const fines = {
+    speeding: 1000,
+    signal: 1500,
+    helmet: 500,
+    seatbelt: 500,
+    license: 2000
+};
+
+function saveData() {
+    localStorage.setItem("trafficRecords", JSON.stringify(records));
+}
+
+function recordViolation() {
+
+    let owner = document.getElementById("owner").value.trim();
+    let vehicle = document.getElementById("vehicle").value.trim();
+    let violation = document.getElementById("violation").value;
+
+    if (!owner || !vehicle || !violation) {
+        alert("Please fill all details!");
+        return;
+    }
+
+    let fine = fines[violation];
+
+    let record = { owner, vehicle, violation, fine };
+    records.push(record);
+
+    saveData();
+    displayRecords();
+    generateReceipt(record);
+
+    document.getElementById("owner").value = "";
+    document.getElementById("vehicle").value = "";
+    document.getElementById("violation").value = "";
+}
+
+function displayRecords() {
+    let table = document.getElementById("records");
+    table.innerHTML = "";
+
+    records.forEach(r => {
+        table.innerHTML += `
+            <tr>
+                <td>${r.owner}</td>
+                <td>${r.vehicle}</td>
+                <td>${r.violation}</td>
+                <td>${r.fine}</td>
+            </tr>
+        `;
+    });
+}
+
+function generateReceipt(record) {
+    let receiptDiv = document.getElementById("receipt");
+    receiptDiv.innerHTML = `
+        <h3>🧾 Fine Receipt</h3>
+        Owner: ${record.owner} <br>
+        Vehicle: ${record.vehicle} <br>
+        Violation: ${record.violation} <br>
+        Fine Amount: ₹${record.fine} <br>
+        Date: ${new Date().toLocaleString()}
+    `;
+}
+
+displayRecords();
+
+</script>
+
+</body>
+</html>
